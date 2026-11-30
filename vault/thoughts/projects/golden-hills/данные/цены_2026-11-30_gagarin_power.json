@@ -1,0 +1,30 @@
+[
+ {
+  "date": "2026-11-30",
+  "position": "Газоблок автоклавный D500",
+  "supplier": "Gagarin GB / Power Block",
+  "price": 600000,
+  "unit": "м³",
+  "coef": null,
+  "vat": "Да",
+  "delivery": "Да",
+  "availability": "",
+  "source": "Звонок / мессенджер",
+  "link": "",
+  "comment": "От пользователя 30.11.2026: D500 — 600 тыс./м³ с доставкой. Заводы Gagarin GB и Power Block — одна компания. НДС не уточнялся — по правилу считаем с НДС."
+ },
+ {
+  "date": "2026-11-30",
+  "position": "Газоблок автоклавный D600",
+  "supplier": "Gagarin GB / Power Block",
+  "price": 620000,
+  "unit": "м³",
+  "coef": null,
+  "vat": "Да",
+  "delivery": "Да",
+  "availability": "",
+  "source": "Звонок / мессенджер",
+  "link": "",
+  "comment": "От пользователя 30.11.2026: D600 — 620 тыс./м³ с доставкой. Заводы Gagarin GB и Power Block — одна компания. НДС не уточнялся — по правилу считаем с НДС."
+ }
+]
