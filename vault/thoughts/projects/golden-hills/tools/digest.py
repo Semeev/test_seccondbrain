@@ -35,9 +35,11 @@ def as_date(v):
 
 
 by = defaultdict(lambda: defaultdict(list))  # position -> date -> [(price, supplier)]
+deliv = {}
 for r in wb["Журнал цен"].iter_rows(min_row=2, values_only=True):
     if r[1] and r[0] and isinstance(r[9], (int, float)) and r[9] > 0 and 'UZEX' not in str(r[4] or '').upper() and r[13] not in ('Сайт', 'Объявление', 'Биржа UZEX', 'Сайт завода/склада'):  # UZEX excluded (user, 26.11.2026)
         by[r[1]][as_date(r[0])].append((r[9], r[4]))
+        deliv[(r[1], r[4])] = r[11]  # доставка — по последней строке поставщика
 all_dates = sorted({d for p in by.values() for d in p})
 D = datetime.strptime(a.date, "%Y-%m-%d").date() if a.date else all_dates[-1]
 
@@ -85,7 +87,7 @@ for name, (cat, unit, stage, freq) in pos.items():
                        dmn=min(direct, key=lambda x: x[0]) if direct else None, omn=omn,
                        dn=len(direct), davg=(sum(x[0] for x in direct) / len(direct)) if direct else None,
                        dmx=max(x[0] for x in direct) if direct else None,
-                       trade=[x for x in day if x not in direct])
+                       trade=[x for x in day if x not in direct], all=sorted(day))
 
 KEY = [("Арматура А500С d12", "Арматура А500С d12"), ("Газоблок автоклавный D500", "Газоблок D500"), ("Газоблок автоклавный D400", "Газоблок D400"), ("Газоблок автоклавный D600", "Газоблок D600"),
        ("Бетон М300 (B22,5)", "Бетон М300"), ("Бетон М350 (B25)", "Бетон М350"), ("Цемент ПЦ 400 Д20 (навал)", "Цемент ПЦ 400 навал"),
@@ -183,6 +185,24 @@ for n, s in ordered:
              f'<td class="n">{our}</td><td class="n">{chg_html(s["chg"])}</td></tr>')
 
 nprice = sum(s["n"] for s in stats.values())
+
+# Газоблок — все поставщики по маркам, от дешёвого (решение пользователя 30.11.2026)
+ALL_SUP_CATS = ("Газоблок",)
+allsup = ""
+for n, s in sorted(stats.items(), key=lambda kv: kv[0]):  # D400 → D500 → D600
+    if s["cat"] not in ALL_SUP_CATS:
+        continue
+    best = s["all"][0][0]
+    lis = "".join(
+        f'<tr><td>{i}</td><td>{e(sup)}</td><td class="r"><b>{f(pr)}</b></td>'
+        f'<td class="r">{"—" if pr == best else "+" + f(pr - best)}</td>'
+        f'<td>{ {"Да": "с доставкой", "Нет": "без доставки"}.get(deliv.get((n, sup)), "не указано") }</td></tr>'
+        for i, (pr, sup) in enumerate(s["all"], 1))
+    allsup += (f'<div style="page-break-inside:avoid"><h3 style="margin:8px 0 3px;font-size:9.5pt">{e(n)} — {s["n"]} {"поставщик" if s["n"] == 1 else "поставщика" if s["n"] < 5 else "поставщиков"}, сум/{e(s["unit"])}</h3>'
+               f'<table style="width:70%;table-layout:auto"><thead><tr><th>№</th><th>Поставщик</th><th class="r">Цена</th><th class="r">Дороже лучшей</th><th>Доставка</th></tr></thead><tbody>{lis}</tbody></table></div>')
+if allsup:
+    allsup = '<h2>Газоблок — все поставщики</h2>' + allsup
+
 doc = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
 @page {{ size: A4 landscape; margin: 12mm 12mm; }}
 body {{ font-family: 'DejaVu Sans', Arial, sans-serif; color:#1a1a1a; font-size:8.6pt; }}
@@ -211,6 +231,7 @@ ul {{ margin:4px 0 0 16px; padding:0; }} li {{ margin-bottom:3px; }} .note {{ co
 <div class="sub">Ташкент · {D:%d.%m.%Y} · {nprice} цен по {len(stats)} позициям (последняя цена каждого поставщика за {WINDOW} дней) · все цены в сумах</div>
 <div class="tiles">{tiles}</div>
 <h2>Что важно сегодня</h2><ul>{''.join(f'<li>{n}</li>' for n in notes)}</ul>
+{allsup}
 <h2>Цены по позициям</h2>
 <table><colgroup><col style="width:18%"><col style="width:17%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:8%"><col style="width:10%"><col style="width:5%"></colgroup><thead>
 <tr><th>Позиция <span class="thu">(ед.)</span></th><th>Лучшая цена · у кого</th><th class="r">Средняя</th><th class="r">Диапазон</th><th class="r dh">Заводы и склады</th><th class="r th2">Магазины и трейдеры</th><th class="r">Наценка посредн.</th><th class="r">Наша КП</th><th class="r">Изм.</th></tr></thead>
