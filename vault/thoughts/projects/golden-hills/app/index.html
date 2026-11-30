@@ -668,6 +668,13 @@ function renderCategory(t) {
   const named = order.filter(Boolean);
   // group by grade only when the category really has several grades
   if (named.length < 2) return head + priceFilters() + `<div class="gallery">${entries.map(e => tile(e, '')).join('')}</div>` + (kd || grp ? '' : relatedBlock(c));
+  // газоблок (решение пользователя 30.11.2026): марки D400 / D500 / D600 — плитками в одной галерее, без разделов
+  if (dens) {
+    const es = order.flatMap(g => entries.filter(e => gradeOf(e.item) === g));
+    const dt = e => { const g = gradeOf(e.item); const lbl = g ? 'Газоблок ' + g : e.item;
+      return e.rs ? itemTile(e.item, e.rs, gradeBadge(g, order), lbl) : `<div class="tile off">${gradeBadge(g, order)}<span class="t-name">${esc(lbl)}</span><span class="t-price">цен пока нет</span></div>` };
+    return head + priceFilters() + `<div class="gallery">${es.map(dt).join('')}</div>` + (kd || grp ? '' : relatedBlock(c));
+  }
   if (S.grade && !order.includes(S.grade === '-' ? '' : S.grade)) S.grade = '';
   const count = g => entries.filter(e => gradeOf(e.item) === g).length;
   const chips = `<div class="grades" role="group" aria-label="Марка">
