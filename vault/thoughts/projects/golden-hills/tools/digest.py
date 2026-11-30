@@ -186,22 +186,31 @@ for n, s in ordered:
 
 nprice = sum(s["n"] for s in stats.values())
 
-# Газоблок — все поставщики по маркам, от дешёвого (решение пользователя 30.11.2026)
-ALL_SUP_CATS = ("Газоблок",)
+# Все поставщики по каждой позиции сводки, от дешёвого (решение пользователя 30.11.2026; сначала — газоблок, потом — все позиции)
+DELIV = {"Да": "с доставкой", "Нет": "без доставки"}
+_sorted_in = ("Газоблок", "Бетон")  # внутри этих разделов — по марке
+_seq = []
+for _g in dict.fromkeys((s_["stage"], s_["cat"]) for _, s_ in ordered):
+    _items = [(n, s_) for n, s_ in ordered if (s_["stage"], s_["cat"]) == _g]
+    if _g[1] in _sorted_in:
+        _items.sort(key=lambda kv: kv[0])
+    _seq.append((_g, _items))
 allsup = ""
-for n, s in sorted(stats.items(), key=lambda kv: kv[0]):  # D400 → D500 → D600
-    if s["cat"] not in ALL_SUP_CATS:
-        continue
-    best = s["all"][0][0]
-    lis = "".join(
-        f'<tr><td>{i}</td><td>{e(sup)}</td><td class="r"><b>{f(pr)}</b></td>'
-        f'<td class="r">{"—" if pr == best else "+" + f(pr - best)}</td>'
-        f'<td>{ {"Да": "с доставкой", "Нет": "без доставки"}.get(deliv.get((n, sup)), "не указано") }</td></tr>'
-        for i, (pr, sup) in enumerate(s["all"], 1))
-    allsup += (f'<div style="page-break-inside:avoid"><h3 style="margin:8px 0 3px;font-size:9.5pt">{e(n)} — {s["n"]} {"поставщик" if s["n"] == 1 else "поставщика" if s["n"] < 5 else "поставщиков"}, сум/{e(s["unit"])}</h3>'
-               f'<table style="width:70%;table-layout:auto"><thead><tr><th>№</th><th>Поставщик</th><th class="r">Цена</th><th class="r">Дороже лучшей</th><th>Доставка</th></tr></thead><tbody>{lis}</tbody></table></div>')
+for g, items in _seq:
+    cards = ""
+    for n, s in items:
+        best = s["all"][0][0]
+        lis = "".join(
+            f'<tr><td>{i}</td><td>{e(sup)}</td><td class="r"><b>{f(pr)}</b></td>'
+            f'<td class="r">{"—" if pr == best else "+" + f(pr - best)}</td>'
+            f'<td>{DELIV.get(deliv.get((n, sup)), "не указано")}</td></tr>'
+            for i, (pr, sup) in enumerate(s["all"], 1))
+        cards += (f'<div class="as"><h3>{e(n)} <span class="sm" style="display:inline">· {s["n"]} {"поставщик" if s["n"] == 1 else "поставщика" if s["n"] < 5 else "поставщиков"}, сум/{e(s["unit"])}</span></h3>'
+                  f'<table><colgroup><col style="width:6%"><col style="width:40%"><col style="width:18%"><col style="width:16%"><col style="width:20%"></colgroup>'
+                  f'<thead><tr><th>№</th><th>Поставщик</th><th class="r">Цена</th><th class="r">Дороже лучшей</th><th>Доставка</th></tr></thead><tbody>{lis}</tbody></table></div>')
+    allsup += f'<h3 class="asg">{e(g[0])} · {e(g[1])}</h3><div class="asw">{cards}</div>'
 if allsup:
-    allsup = '<h2>Газоблок — все поставщики</h2>' + allsup
+    allsup = '<h2>Все поставщики по позициям — от дешёвого</h2>' + allsup
 
 doc = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
 @page {{ size: A4 landscape; margin: 12mm 12mm; }}
@@ -225,6 +234,7 @@ tr.grp td {{ background:#1F3864 !important; color:#fff; font-weight:bold; font-s
 .sm {{ display:block; color:#777; font-size:6.6pt; font-weight:normal; line-height:1.2; }}
 td.dv {{ background-color:#f3f9f1 !important; }} td.tv2 {{ background-color:#fdf6ee !important; }}
 .up {{ color:#b00020; font-weight:bold; }} .down {{ color:#1e7b34; font-weight:bold; }} .best {{ color:#1e7b34; font-weight:bold; }}
+.asw {{ column-count:2; column-gap:14px; }} .as {{ page-break-inside:avoid; break-inside:avoid; display:inline-block; width:100%; margin-bottom:4px; }} .as h3 {{ margin:6px 0 2px; font-size:8.6pt; }} .as th, .as td {{ padding:3px 4px; font-size:7.4pt; }} h3.asg {{ margin:12px 0 2px; font-size:10pt; color:#1F3864; border-bottom:1px solid #1F3864; }}
 ul {{ margin:4px 0 0 16px; padding:0; }} li {{ margin-bottom:3px; }} .note {{ color:#555; font-size:7.6pt; }} tr {{ page-break-inside:avoid; }}
 </style></head><body>
 <h1>Сводка цен на стройматериалы — весь рынок Ташкента</h1>
