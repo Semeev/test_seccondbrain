@@ -92,7 +92,7 @@ for path in a.files:
         prices, unmapped_s, unmapped_i, changed = [], set(), set(), []
         contacts = {}
         for r in recs:
-            if r["block"] in M.get("skip_blocks", []):
+            if r["block"] in M.get("skip_blocks", []) or r["sheet"] in M.get("skip_sheets", []):
                 continue
             raw = sup_key(r)
             sup = map_supplier(r["sheet"], raw)
