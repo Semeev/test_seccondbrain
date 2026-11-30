@@ -596,7 +596,7 @@ function renderPrices() {
       return `<button class="cat" data-cat="${esc(one ? g.cats[0] : 'g:' + g.name)}"><span class="ic">${catIcon(g.cats[0])}</span><b>${esc(g.name)}</b>
       <span class="cnt">${cntLine(groupPriceCount(g), groupSuppliers(g).length)}</span></button>` }).join('')}</div>`;
 }
-const stripGrade = (name, g) => g ? name.replace(/\s*[АA]\s?\d{3}\s?[СC]?(?=\s|$)/, '').replace(/\s+/g, ' ').trim() : name;
+const stripGrade = (name, g) => g ? name.replace(/\s*[АA]\s?\d{3}\s?[СC]?(?=\s|$)/, '').replace(/\s*[DД]\s?\d{3}(?=\s|$)/, '').replace(/\s+/g, ' ').trim() : name;
 function itemTile(item, rs, badge = '', label = item) {
   rs.sort((a, b) => a.price - b.price);
   const best = rs[0], u = best.unit || best.rawunit;
@@ -616,7 +616,8 @@ function supTile(s, cat, count) {
     ${s.phone ? `<span class="phone">${esc(s.phone)}</span>` : '<span class="t-meta">телефона нет</span>'}
     <span class="t-more">${n ? `${n} ${plural(n, 'цена', 'цены', 'цен')} →` : 'Карточка →'}</span></button>`;
 }
-const GRADE_RE = [[/(?:^|\s)[АA]\s?(\d{3})\s?([СC])?(?=\s|$)/, m => `А${m[1]}${m[2] ? 'С' : ''}`], [/ПЦ\s?(\d{3})/, m => `ПЦ ${m[1]}`]];
+const GRADE_RE = [[/(?:^|\s)[АA]\s?(\d{3})\s?([СC])?(?=\s|$)/, m => `А${m[1]}${m[2] ? 'С' : ''}`], [/ПЦ\s?(\d{3})/, m => `ПЦ ${m[1]}`],
+  [/(?:^|\s)[DД]\s?(\d{3})(?=\s|$)/, m => `D${m[1]}`]];  // газоблок по маркам плотности (решение пользователя 30.11.2026)
 function gradeOf(name) { for (const [re, f] of GRADE_RE) { const m = name.match(re); if (m) return f(m) } return '' }
 const gradeNum = g => +(g.match(/\d+/) || [0])[0];
 function gradeOrder(list) { return [...new Set(list)].sort((a, b) => (!a) - (!b) || gradeNum(b) - gradeNum(a)) }
@@ -662,7 +663,8 @@ function renderCategory(t) {
   const tile = (e, badge, g = '') => e.rs ? itemTile(e.item, e.rs, badge, stripGrade(e.item, g)) : `<div class="tile off">${badge}<span class="t-name">${esc(stripGrade(e.item, g))}</span><span class="t-price">цен пока нет</span></div>`;
   // steel grades: А500С → А400 → А240; other grades (cement): by their most important item
   const steel = entries.some(e => gradeOf(e.item).startsWith('А'));
-  const order = steel ? gradeOrder(entries.map(e => gradeOf(e.item))) : [...new Set(entries.map(e => gradeOf(e.item)))].sort((a, b) => (!a) - (!b));
+  const dens = entries.some(e => /^D\d/.test(gradeOf(e.item)));  // газоблок: D400 → D500 → D600
+  const order = steel ? gradeOrder(entries.map(e => gradeOf(e.item))) : [...new Set(entries.map(e => gradeOf(e.item)))].sort((a, b) => (!a) - (!b) || (dens ? gradeNum(a) - gradeNum(b) : 0));
   const named = order.filter(Boolean);
   // group by grade only when the category really has several grades
   if (named.length < 2) return head + priceFilters() + `<div class="gallery">${entries.map(e => tile(e, '')).join('')}</div>` + (kd || grp ? '' : relatedBlock(c));
