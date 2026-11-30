@@ -617,7 +617,8 @@ function supTile(s, cat, count) {
     <span class="t-more">${n ? `${n} ${plural(n, 'цена', 'цены', 'цен')} →` : 'Карточка →'}</span></button>`;
 }
 const GRADE_RE = [[/(?:^|\s)[АA]\s?(\d{3})\s?([СC])?(?=\s|$)/, m => `А${m[1]}${m[2] ? 'С' : ''}`], [/ПЦ\s?(\d{3})/, m => `ПЦ ${m[1]}`],
-  [/(?:^|\s)[DД]\s?(\d{3})(?=\s|$)/, m => `D${m[1]}`]];  // газоблок по маркам плотности (решение пользователя 30.11.2026)
+  [/(?:^|\s)[DД]\s?(\d{3})(?=\s|$)/, m => `D${m[1]}`],  // газоблок по маркам плотности (решение пользователя 30.11.2026)
+  [/^(?:Бетон|Раствор)\s.*?М\s?(\d{3})(?=\s|$)/, m => `М${m[1]}`]];  // бетон и раствор по маркам, как газоблок (решение пользователя 30.11.2026)
 function gradeOf(name) { for (const [re, f] of GRADE_RE) { const m = name.match(re); if (m) return f(m) } return '' }
 const gradeNum = g => +(g.match(/\d+/) || [0])[0];
 function gradeOrder(list) { return [...new Set(list)].sort((a, b) => (!a) - (!b) || gradeNum(b) - gradeNum(a)) }
@@ -663,15 +664,15 @@ function renderCategory(t) {
   const tile = (e, badge, g = '') => e.rs ? itemTile(e.item, e.rs, badge, stripGrade(e.item, g)) : `<div class="tile off">${badge}<span class="t-name">${esc(stripGrade(e.item, g))}</span><span class="t-price">цен пока нет</span></div>`;
   // steel grades: А500С → А400 → А240; other grades (cement): by their most important item
   const steel = entries.some(e => gradeOf(e.item).startsWith('А'));
-  const dens = entries.some(e => /^D\d/.test(gradeOf(e.item)));  // газоблок: D400 → D500 → D600
+  const dens = entries.some(e => /^[DМ]\d/.test(gradeOf(e.item)));  // газоблок D400 → D600, бетон М100 → М550: по возрастанию
   const order = steel ? gradeOrder(entries.map(e => gradeOf(e.item))) : [...new Set(entries.map(e => gradeOf(e.item)))].sort((a, b) => (!a) - (!b) || (dens ? gradeNum(a) - gradeNum(b) : 0));
   const named = order.filter(Boolean);
   // group by grade only when the category really has several grades
   if (named.length < 2) return head + priceFilters() + `<div class="gallery">${entries.map(e => tile(e, '')).join('')}</div>` + (kd || grp ? '' : relatedBlock(c));
   // газоблок (решение пользователя 30.11.2026): марки D400 / D500 / D600 — плитками в одной галерее, без разделов
   if (dens) {
-    const es = order.flatMap(g => entries.filter(e => gradeOf(e.item) === g));
-    const dt = e => { const g = gradeOf(e.item); const lbl = g ? 'Газоблок ' + g : e.item;
+    const es = order.flatMap(g => entries.filter(e => gradeOf(e.item) === g)).sort((x, y) => !x.rs - !y.rs);  // без цен — в конец
+    const dt = e => { const g = gradeOf(e.item); const lbl = g.startsWith('D') ? 'Газоблок ' + g : e.item;
       return e.rs ? itemTile(e.item, e.rs, gradeBadge(g, order), lbl) : `<div class="tile off">${gradeBadge(g, order)}<span class="t-name">${esc(lbl)}</span><span class="t-price">цен пока нет</span></div>` };
     return head + priceFilters() + `<div class="gallery">${es.map(dt).join('')}</div>` + (kd || grp ? '' : relatedBlock(c));
   }
