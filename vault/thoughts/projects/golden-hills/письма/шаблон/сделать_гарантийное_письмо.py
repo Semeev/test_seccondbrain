@@ -1,11 +1,12 @@
-import sys
+import sys, json
 from docx import Document
 from docx.shared import Pt, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 
-src, out = sys.argv[1], sys.argv[2]
+src, out, cfg = sys.argv[1], sys.argv[2], json.load(open(sys.argv[3], encoding="utf-8"))
+# cfg: {"nomer": "03/19-26", "komu": ["Директору ...", "ФИО"], "predmet": "дверей на объект ...", "srok": "40 (сорока)"}
 d = Document(src)
 for p in d.paragraphs[1:]:
     p._element.getparent().remove(p._element)
@@ -26,15 +27,15 @@ def lines(p, items):
         if i: run(p, "").add_break()
         run(p, t, b)
 
-p = para(); run(p, "Исх. № 03/19-26", True)
-p = para(); lines(p, [("Кому:", True), ("Директору ООО «THE BEST STROY»", False), ("Норкулову Б.А.", False)])
+p = para(); run(p, "Исх. № " + cfg["nomer"], True)
+p = para(); lines(p, [("Кому:", True)] + [(x, False) for x in cfg["komu"]])
 p = para(18); lines(p, [("От:", True), ("СП ООО «FM MUHENDISLIK INSAAT»", False)])
 p = para(18, WD_ALIGN_PARAGRAPH.CENTER); run(p, "ГАРАНТИЙНОЕ ПИСЬМО", True, 14)
 
 body = [
  "Настоящим СП ООО «FM MUHENDISLIK INSAAT» в лице директора Polat Ferit, действующего на основании Устава, "
- "гарантирует поставку дверей на объект в следующем количестве: противопожарные двери — 110 (сто десять) штук, входные двери — 310 (триста десять) штук, из которых 120 (сто двадцать) штук уже изготовлены и готовы к отгрузке. Поставка будет осуществлена "
- "в течение 40 (сорока) банковских дней с момента поступления оплаты.",
+ "гарантирует поставку " + cfg["predmet"] + " Поставка будет осуществлена "
+ "в течение " + cfg["srok"] + " банковских дней с момента поступления оплаты.",
  "При нарушении срока поставки СП ООО «FM MUHENDISLIK INSAAT» несёт ответственность в соответствии с условиями договора "
  "и законодательством Республики Узбекистан.",
 ]
