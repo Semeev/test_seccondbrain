@@ -39,6 +39,8 @@ body = [
  "При нарушении срока поставки СП ООО «FM MUHENDISLIK INSAAT» несёт ответственность в соответствии с условиями договора "
  "и законодательством Республики Узбекистан.",
 ]
+if not cfg.get("otvetstvennost", True):  # пункт о нарушении срока поставки
+    body = body[:1]
 for t in body:
     p = para(6, WD_ALIGN_PARAGRAPH.JUSTIFY); p.paragraph_format.first_line_indent = Cm(1.25)
     run(p, t)
