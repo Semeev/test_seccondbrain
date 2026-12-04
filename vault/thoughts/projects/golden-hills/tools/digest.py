@@ -205,11 +205,10 @@ for g, items in _seq:
             f'<td class="r">{"—" if pr == best else "+" + f(pr - best)}</td>'
             f'<td>{DELIV.get(deliv.get((n, sup)), "не указано")}</td></tr>'
             for i, (pr, sup) in enumerate(s["all"], 1))
-        cards.append(f'<div class="as"><h3>{e(n)} <span class="sm" style="display:inline">· {s["n"]} {"поставщик" if s["n"] == 1 else "поставщика" if s["n"] < 5 else "поставщиков"}, сум/{e(s["unit"])}</span></h3>'
+        cards.append(f'<div class="as{" sm8" if s["n"] <= 8 else ""}"><h3>{e(n)} <span class="sm" style="display:inline">· {s["n"]} {"поставщик" if s["n"] == 1 else "поставщика" if s["n"] < 5 else "поставщиков"}, сум/{e(s["unit"])}</span></h3>'
                   f'<table><colgroup><col style="width:6%"><col style="width:40%"><col style="width:18%"><col style="width:16%"><col style="width:20%"></colgroup>'
                   f'<thead><tr><th>№</th><th>Поставщик</th><th class="r">Цена</th><th class="r">Дороже лучшей</th><th>Доставка</th></tr></thead><tbody>{lis}</tbody></table></div>')
-    cards += ['<div class="as"></div>'] * (len(cards) % 2)
-    cards = "".join(f'<div class="asr">{"".join(cards[i:i + 2])}</div>' for i in range(0, len(cards), 2))
+    cards = "".join(cards)
     allsup += f'<h3 class="asg">{e(g[0])} · {e(g[1])}</h3><div class="asw">{cards}</div>'
 if allsup:
     allsup = '<h2>Все поставщики по позициям — от дешёвого</h2>' + allsup
@@ -236,7 +235,7 @@ tr.grp td {{ background:#1F3864 !important; color:#fff; font-weight:bold; font-s
 .sm {{ display:block; color:#777; font-size:6.6pt; font-weight:normal; line-height:1.2; }}
 td.dv {{ background-color:#f3f9f1 !important; }} td.tv2 {{ background-color:#fdf6ee !important; }}
 .up {{ color:#b00020; font-weight:bold; }} .down {{ color:#1e7b34; font-weight:bold; }} .best {{ color:#1e7b34; font-weight:bold; }}
-.asr {{ display:flex; gap:14px; align-items:flex-start; page-break-inside:avoid; break-inside:avoid; margin-bottom:4px; }} .as {{ flex:1 1 0; min-width:0; }} .as h3 {{ margin:6px 0 2px; font-size:8.6pt; }} .as th, .as td {{ padding:3px 4px; font-size:7.4pt; }} h3.asg {{ break-after:avoid; page-break-after:avoid; margin:12px 0 2px; font-size:10pt; color:#1F3864; border-bottom:1px solid #1F3864; }}
+.asw {{ column-count:2; column-gap:14px; column-fill:balance; }} .as {{ display:block; margin-bottom:6px; }} .as.sm8 {{ break-inside:avoid; page-break-inside:avoid; }} .as h3 {{ break-after:avoid; page-break-after:avoid; }} .as thead {{ display:table-header-group; }} .as h3 {{ margin:6px 0 2px; font-size:8.6pt; }} .as th, .as td {{ padding:3px 4px; font-size:7.4pt; }} h3.asg {{ break-after:avoid; page-break-after:avoid; margin:12px 0 2px; font-size:10pt; color:#1F3864; border-bottom:1px solid #1F3864; }}
 ul {{ margin:4px 0 0 16px; padding:0; }} li {{ margin-bottom:3px; }} .note {{ color:#555; font-size:7.6pt; }} tr {{ page-break-inside:avoid; }}
 </style></head><body>
 <h1>Сводка цен на стройматериалы — весь рынок Ташкента</h1>
