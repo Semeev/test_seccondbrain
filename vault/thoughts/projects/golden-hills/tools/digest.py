@@ -195,9 +195,39 @@ for _g in dict.fromkeys((s_["stage"], s_["cat"]) for _, s_ in ordered):
     if _g[1] in _sorted_in:
         _items.sort(key=lambda kv: kv[0])
     _seq.append((_g, _items))
+BY_COMPANY = ("Арматура",)  # эти разделы — по компаниям, а не по размерам (решение пользователя 04.12.2026)
+
+
+def company_cards(items):
+    by = {}
+    for n, s in items:
+        best = s["all"][0][0]
+        for pr, sup in s["all"]:
+            by.setdefault(sup, []).append((n, pr, best, s["unit"]))
+    order = sorted(by, key=lambda k: (sum(pr / b - 1 for _, pr, b, _ in by[k]) / len(by[k]), -len(by[k]), k))
+    out = []
+    for sup in order:
+        rs = by[sup]
+        nb = sum(1 for _, pr, b, _ in rs if pr == b)
+        avg = sum(pr / b - 1 for _, pr, b, _ in rs) / len(rs)
+        lis = "".join(
+            f'<tr><td>{i}</td><td>{e(n.replace("Арматура ", ""))}</td><td class="r"><b>{f(pr)}</b></td>'
+            f'<td class="r">{"<span class=down>лучшая</span>" if pr == b else "+" + f(pr - b)}</td>'
+            f'<td>{DELIV.get(deliv.get((n, sup)), "не указано")}</td></tr>'
+            for i, (n, pr, b, _) in enumerate(rs, 1))
+        meta = f'{len(rs)} {"позиция" if len(rs) == 1 else "позиции" if len(rs) < 5 else "позиций"}, сум/{e(rs[0][3])} · лучшая цена в {nb}' + (f' · в среднем +{avg * 100:.1f}% к лучшей' if avg > 0.0005 else '')
+        out.append(f'<div class="as{" sm8" if len(rs) <= 8 else ""}"><h3>{e(sup)} <span class="sm" style="display:inline">· {meta}</span></h3>'
+                   f'<table><colgroup><col style="width:6%"><col style="width:34%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>'
+                   f'<thead><tr><th>№</th><th>Позиция</th><th class="r">Цена</th><th class="r">Дороже лучшей</th><th>Доставка</th></tr></thead><tbody>{lis}</tbody></table></div>')
+    return out
+
+
 allsup = ""
 for g, items in _seq:
     cards = []
+    if g[1] in BY_COMPANY:
+        allsup += f'<h3 class="asg">{e(g[0])} · {e(g[1])} — по компаниям (сначала самые дешёвые в среднем)</h3><div class="asw">{"".join(company_cards(items))}</div>'
+        continue
     for n, s in items:
         best = s["all"][0][0]
         lis = "".join(
@@ -211,7 +241,7 @@ for g, items in _seq:
     cards = "".join(cards)
     allsup += f'<h3 class="asg">{e(g[0])} · {e(g[1])}</h3><div class="asw">{cards}</div>'
 if allsup:
-    allsup = '<h2>Все поставщики по позициям — от дешёвого</h2>' + allsup
+    allsup = '<h2>Все поставщики — от дешёвого</h2>' + allsup
 
 doc = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
 @page {{ size: A4 landscape; margin: 12mm 12mm; }}
