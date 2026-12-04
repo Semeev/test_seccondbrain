@@ -1,21 +1,22 @@
 {
- "comment": "Файлы договоров/счетов для вкладки «Оплаты»: id документа в коллекции payments → файл в исходниках. build_app.sh копирует их в docs/<id>.pdf; в payments поле file = \"docs/<id>.pdf\". Новый счёт/договор — дописать сюда.",
- "files": {
-  "pga-211-26": "исходники/Договор_Polimer_Group_Asia_PGA_211-26_2026-11-23.pdf",
-  "teplo-226-26-t": "исходники/Счёт-договор_226-26-Т_TEPLO_электрика_16.11.2026.pdf",
-  "sifat-45": "исходники/Счёт-договор_SIFAT-SAVDO_MARKAZ_45_2026-11-19.pdf",
-  "sifat-46": "исходники/Счёт-договор_SIFAT-SAVDO_MARKAZ_46_2026-11-24.pdf",
-  "uzmeter-364-x": "исходники/Договор_364X_YANGI_ASR_INOVATSIYA_счетчики_25.11.2026.pdf",
-  "energomer-225": "исходники/Договор_225_ENERGOMER_INVEST_спецодежда_16.11.2026.pdf",
-  "vegar-27": "исходники/Договор_27_VEGAR_пеноплэкс_20.11.2026.pdf",
-  "promlock-272": "исходники/Договор-счёт_272_PROMLOCK_доводчики_16.11.2026.pdf",
-  "metalcity-6866-ash": "исходники/Договор_METAL_CITY-TRADE_6866-ASH_2026-11-24.pdf",
-  "umarxodjayev-71": "исходники/Договор_71_UMARXODJAYEV_рохли_27.11.2026.pdf",
-  "metalcity-6891-ash": "исходники/Договор_METAL_CITY-TRADE_6891-ASH_полоса_2026-11-27.pdf",
-  "bsd-174-3": "исходники/Договор_174-3_BSD_BETON_SYSTEMS_DECOR_30.11.2026.pdf",
-  "bsd-39-4": "исходники/Договор_аренды_автобетононасоса_39-4_BSD_BETON_SYSTEMS_DECOR_01.12.2026.pdf",
-  "vero-smart-2749": "исходники/Договор_2749_VERO-SMART_Bigant_плёнка_чёрная_01.12.2026.pdf",
-  "energomer-258": "исходники/Договор_258_ENERGOMER_INVEST_спецодежда_03.12.2026.pdf",
-  "rmb-metwood-616": "исходники/Договор_616_RMB_METWOOD_OSB_18мм_03.12.2026.pdf"
- }
+  "comment": "Файлы договоров/счетов для вкладки «Оплаты»: id документа в коллекции payments → файл в исходниках. build_app.sh копирует их в docs/<id>.pdf; в payments поле file = \"docs/<id>.pdf\". Новый счёт/договор — дописать сюда.",
+  "files": {
+    "pga-211-26": "исходники/Договор_Polimer_Group_Asia_PGA_211-26_2026-11-23.pdf",
+    "teplo-226-26-t": "исходники/Счёт-договор_226-26-Т_TEPLO_электрика_16.11.2026.pdf",
+    "sifat-45": "исходники/Счёт-договор_SIFAT-SAVDO_MARKAZ_45_2026-11-19.pdf",
+    "sifat-46": "исходники/Счёт-договор_SIFAT-SAVDO_MARKAZ_46_2026-11-24.pdf",
+    "uzmeter-364-x": "исходники/Договор_364X_YANGI_ASR_INOVATSIYA_счетчики_25.11.2026.pdf",
+    "energomer-225": "исходники/Договор_225_ENERGOMER_INVEST_спецодежда_16.11.2026.pdf",
+    "vegar-27": "исходники/Договор_27_VEGAR_пеноплэкс_20.11.2026.pdf",
+    "promlock-272": "исходники/Договор-счёт_272_PROMLOCK_доводчики_16.11.2026.pdf",
+    "metalcity-6866-ash": "исходники/Договор_METAL_CITY-TRADE_6866-ASH_2026-11-24.pdf",
+    "umarxodjayev-71": "исходники/Договор_71_UMARXODJAYEV_рохли_27.11.2026.pdf",
+    "metalcity-6891-ash": "исходники/Договор_METAL_CITY-TRADE_6891-ASH_полоса_2026-11-27.pdf",
+    "bsd-174-3": "исходники/Договор_174-3_BSD_BETON_SYSTEMS_DECOR_30.11.2026.pdf",
+    "bsd-39-4": "исходники/Договор_аренды_автобетононасоса_39-4_BSD_BETON_SYSTEMS_DECOR_01.12.2026.pdf",
+    "vero-smart-2749": "исходники/Договор_2749_VERO-SMART_Bigant_плёнка_чёрная_01.12.2026.pdf",
+    "energomer-258": "исходники/Договор_258_ENERGOMER_INVEST_спецодежда_03.12.2026.pdf",
+    "rmb-metwood-616": "исходники/Договор_616_RMB_METWOOD_OSB_18мм_03.12.2026.pdf",
+    "pga-211-26-ds1": "исходники/ДС_1_к_договору_PGA_211-26_Polimer_Group_Asia_2026-12-04.pdf"
+  }
 }
