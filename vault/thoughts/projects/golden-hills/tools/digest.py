@@ -126,7 +126,7 @@ moves = sorted([(n, s) for n, s in stats.items() if s["chg"] is not None and abs
 for n, s in moves[:6]:
     word = "подорожала" if s["chg"] > 0 else "подешевела"
     notes.append(f"<b>{e(n)}</b> {word} на {abs(s['chg']) * 100:.1f}% (средняя {f(s['avg'])} сум/{e(s['unit'])}).")
-if not any(s["chg"] is not None for s in stats.values()):
+if not any(s["chg"] is not None for s in stats.values()) and not any(d < D for h in by.values() for d in h):
     notes.append("Это первый день ведения журнала: изменения к прошлому дню появятся со следующей сводки.")
 notes.append("Красным в «Диапазоне» — разница между мин. и макс. больше 30%: здесь торг даст больше всего.")
 
